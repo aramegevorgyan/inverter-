@@ -1,0 +1,23 @@
+* HSPICE template for use only with the authorized SAED 32/28 nm PDK.
+* Replace the library path and corner label with the locally installed values.
+.lib 'PATH_TO_LICENSED_SAED_LIBRARY' TT
+.param SUPPLY=1.05
+.temp 25
+VDD vdd 0 'SUPPLY'
+VIN in 0 PULSE(0 'SUPPLY' 250p 100p 100p 900p 2n)
+* Reference subcircuit names and dimensions (check local PDK interfaces).
+XP out in vdd vdd p105 w=0.35u l=0.03u nf=1 m=1
+XN out in 0 0 n105 w=0.20u l=0.03u nf=1 m=1
+CL out 0 4f
+.option post=2
+.tran 0.25p 4n
+.measure tran tPHL TRIG v(in) VAL='SUPPLY/2' RISE=1
++ TARG v(out) VAL='SUPPLY/2' FALL=1
+.measure tran tPLH TRIG v(in) VAL='SUPPLY/2' FALL=1
++ TARG v(out) VAL='SUPPLY/2' RISE=1
+.measure tran tR TRIG v(out) VAL='SUPPLY*0.1' RISE=1
++ TARG v(out) VAL='SUPPLY*0.9' RISE=1
+.measure tran tF TRIG v(out) VAL='SUPPLY*0.9' FALL=1
++ TARG v(out) VAL='SUPPLY*0.1' FALL=1
+.probe tran v(in) v(out)
+.end
